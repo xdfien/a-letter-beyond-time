@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A letter written beyond time.</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo, Amiri, Playfair Display, Cinzel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700&family=Cinzel:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-top: #3d0c18;
+      --bg-mid: #280710;
+      --bg-bottom: #1c050a;
+      --gold: #c9a35d;
+      --gold-light: #e8cfa0;
+      --ivory: #fdf7eb;
+      --ivory-warm: #f4e8d1;
+      --ink: #38171c;
+      --accent-rose: #a8283b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 50% 35%, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bottom) 100%);
+      color: var(--ivory);
+      font-family: 'Cairo', sans-serif;
+    }
+
+    /* Soft festive snow canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Heart-shaped fireworks canvas */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Optional Audio Toggle (Top-Left, Muted by Default) */
+    .audio-btn {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 70;
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      border: 1px solid rgba(201, 163, 93, 0.45);
+      background: rgba(28, 5, 10, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .audio-btn:hover {
+      border-color: var(--gold-light);
+      background: rgba(61, 12, 24, 0.85);
+      transform: scale(1.06);
+    }
+
+    /* Main Stage */
+    .stage {
+      position: relative;
+      z-index: 10;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem 2.5rem;
+    }
+
+    /* ================= STAGE 1: UPGRADED ENVELOPE WITH 'A' WAX SEAL ================= */
+    .envelope-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 400px;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-stage.recede {
+      opacity: 0;
+      transform: translateY(48px) scale(0.92);
+      pointer-events: none;
+    }
+
+    .subtitle-en {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(0.98rem, 3.6vw, 1.15rem);
+      letter-spacing: 0.1em;
+      color: var(--gold-light);
+      opacity: 0.9;
+      margin-bottom: 1.9rem;
+      text-align: center;
+      direction: ltr;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.6s ease;
+    }
+
+    .prompt-ar {
+      font-family: 'Amiri', serif;
+      font-size: clamp(1.08rem, 4vw, 1.25rem);
+      color: rgba(253, 247, 235, 0.82);
+      margin-top: 2rem;
+      text-align: center;
+      transition: opacity 0.6s ease;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1.52 / 1;
+      perspective: 1400px;
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #4a0e1b 0%, #2a060e 100%);
+      border-radius: 6px;
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.68),
+        0 8px 20px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(201, 163, 93, 0.32);
+      transform-style: preserve-3d;
+    }
+
+    /* Inner rising ivory card preview */
+    .rising-card {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8%;
+      height: 82%;
+      background: linear-gradient(170deg, var(--ivory) 0%, var(--ivory-warm) 100%);
+      border-radius: 6px;
+      border: 1px solid rgba(201, 163, 93, 0.65);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+      z-index: 2;
+      transform: translateY(0);
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-body.paper-rising .rising-card {
+      transform: translateY(-66%);
+    }
+
+    /* Side & Bottom Flaps */
+    .flap-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, #4f101e 0%, #380913 100%);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+      border-radius: 6px 0 0 6px;
+      z-index: 3;
+      filter: drop-shadow(1px 0 2px rgba(0, 0, 0, 0.32));
+    }
+    .flap-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to left, #551220 0%, #3a0914 100%);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+      border-radius: 0 6px 6px 0;
+      z-index: 3;
+      filter: drop-shadow(-1px 0 2px rgba(0, 0, 0, 0.32));
+    }
+    .flap-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, #430c18 0%, #5c1323 94%);
+      clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+      border-radius: 0 0 6px 6px;
+      z-index: 4;
+      filter: drop-shadow(0 -3px 6px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Top Flap (3D rotateX) */
+    .flap-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      transform-origin: top center;
+      transition: transform 1.05s cubic-bezier(0.35, 0, 0.2, 1);
+      z-index: 6;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.42));
+    }
+    .flap-top-inner {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #631526 0%, #400a16 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-radius: 6px 6px 0 0;
+      position: relative;
+    }
+    .flap-top-inner::before {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      background: linear-gradient(180deg, rgba(201, 163, 93, 0.25) 0%, rgba(201, 163, 93, 0.04) 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 98%);
+      pointer-events: none;
+    }
+
+    .envelope-body.flap-open .flap-top {
+      transform: rotateX(178deg);
+      z-index: 1;
+    }
+
+    /* Embossed Red & Gold Wax Seal with Letter 'A' */
+    .wax-seal-btn {
+      position: absolute;
+      top: 56%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 76px;
+      height: 76px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 10;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease, filter 0.35s ease;
+      filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.6));
+    }
+    .wax-seal-btn:hover {
+      transform: translate(-50%, -50%) scale(1.07);
+      filter: drop-shadow(0 0 18px rgba(232, 207, 160, 0.45)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
+    }
+    .wax-seal-btn.seal-pressed {
+      transform: translate(-50%, -50%) scale(0.9);
+      filter: drop-shadow(0 0 26px rgba(232, 207, 160, 0.85));
+    }
+    .wax-seal-btn.seal-gone {
+      opacity: 0;
+      transform: translate(-50%, -62%) scale(0.8);
+      pointer-events: none;
+    }
+
+    /* ================= STAGE 2: VINTAGE CHRISTMAS LACE LETTER CARD ================= */
+    .letter-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem 1.75rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(36px) scale(0.95);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-stage.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .lace-card-outer {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      max-height: calc(100dvh - 150px);
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(ellipse at 50% 0%, #fffdf8 0%, var(--ivory) 55%, var(--ivory-warm) 100%);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.65),
+        0 8px 20px rgba(0, 0, 0, 0.4),
+        0 0 0 2px rgba(201, 163, 93, 0.55);
+      /* Scalloped lacy edge illusion */
+      background-image:
+        radial-gradient(circle at 0 0, transparent 4px, var(--ivory) 4.5px),
+        radial-gradient(circle at 100% 0, transparent 4px, var(--ivory) 4.5px);
+      border: 4px double rgba(201, 163, 93, 0.72);
+    }
+
+    /* Inner ornate dashed lace frame */
+    .lace-card-inner {
+      position: relative;
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 10px;
+      border: 1.5px dashed rgba(168, 40, 59, 0.28);
+      padding: clamp(1.6rem, 5vw, 2.4rem) clamp(1.25rem, 4.5vw, 2.1rem);
+      background: rgba(255, 252, 245, 0.55);
+    }
+
+    /* Subtle festive holly corners */
+    .holly-corner {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+    .holly-tr { top: -8px; right: -8px; }
+    .holly-bl { bottom: -8px; left: -8px; transform: rotate(180deg); }
+
+    .card-date {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(0.72rem, 2.8vw, 0.84rem);
+      letter-spacing: 0.14em;
+      color: var(--accent-rose);
+      text-align: center;
+      direction: ltr;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(201, 163, 93, 0.4);
+    }
+
+    .letter-text {
+      font-family: 'Amiri', serif;
+      font-size: clamp(1.12rem, 3.9vw, 1.32rem);
+      line-height: 1.98;
+      color: var(--ink);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .letter-text p {
+      margin: 0;
+    }
+
+    /* Final Surprise Quote (revealed after 4 clicks) */
+    .final-surprise {
+      margin-top: 1.4rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid rgba(201, 163, 93, 0.45);
+      font-family: 'Amiri', serif;
+      font-size: clamp(1.08rem, 3.8vw, 1.26rem);
+      font-weight: 700;
+      color: var(--accent-rose);
+      text-align: center;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transform: translateY(10px);
+      transition: opacity 0.9s ease, transform 0.9s ease, max-height 0.9s ease, margin-top 0.6s ease, padding-top 0.6s ease;
+    }
+
+    .final-surprise.revealed {
+      opacity: 1;
+      max-height: 160px;
+      transform: translateY(0);
+    }
+
+    /* Custom subtle scrollbar inside the card */
+    .lace-card-inner::-webkit-scrollbar {
+      width: 5px;
+    }
+    .lace-card-inner::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .lace-card-inner::-webkit-scrollbar-thumb {
+      background: rgba(201, 163, 93, 0.45);
+      border-radius: 999px;
+    }
+
+    /* Interactive Heart Fireworks Bar / Button */
+    .fireworks-bar-wrap {
+      width: 100%;
+      max-width: 540px;
+      margin-top: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .fireworks-btn {
+      width: 100%;
+      max-width: 320px;
+      padding: 0.85rem 1.75rem;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(232, 207, 160, 0.75);
+      background: linear-gradient(135deg, #9e1e36 0%, #6b1022 50%, #8c1a30 100%);
+      color: var(--ivory);
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.48),
+        0 0 18px rgba(224, 90, 122, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.3s ease, filter 0.3s ease;
+    }
+
+    .fireworks-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.55),
+        0 0 26px rgba(232, 110, 145, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .fireworks-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Gentle Falling Snow Canvas -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Colorful Heart Fireworks Canvas -->
+  <canvas id="fireworks-canvas"></canvas>
+
+  <!-- Optional Audio Toggle Button (Muted by Default) -->
+  <button id="audio-btn" class="audio-btn" type="button" aria-label="تشغيل أو كتم الصوت" title="تشغيل الصوت">
+    <svg id="icon-muted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+    <svg id="icon-unmuted" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+  </button>
+
+  <!-- ================= STAGE 1: ENVELOPE WITH 'A' WAX SEAL ================= -->
+  <main class="stage">
+    <section id="envelope-stage" class="envelope-stage">
+      <p id="subtitle-en" class="subtitle-en">A letter written beyond time.</p>
+
+      <div class="envelope-wrapper">
+        <div id="envelope-body" class="envelope-body">
+          <!-- Inner cream card rising out -->
+          <div class="rising-card"></div>
+
+          <!-- Side & bottom flaps -->
+          <div class="flap-left"></div>
+          <div class="flap-right"></div>
+          <div class="flap-bottom"></div>
+
+          <!-- Top 3D flap -->
+          <div class="flap-top">
+            <div class="flap-top-inner"></div>
+          </div>
+
+          <!-- Embossed Red & Gold Wax Seal with Letter 'A' -->
+          <button id="wax-seal-btn" class="wax-seal-btn" type="button" aria-label="اضغطي على الختم لفتح الرسالة">
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+              <defs>
+                <radialGradient id="sealGrad" cx="38%" cy="32%" r="68%">
+                  <stop offset="0%" stop-color="#b52a39" />
+                  <stop offset="50%" stop-color="#78111d" />
+                  <stop offset="85%" stop-color="#47070f" />
+                  <stop offset="100%" stop-color="#2c0409" />
+                </radialGradient>
+                <radialGradient id="sealRim" cx="50%" cy="50%" r="50%">
+                  <stop offset="72%" stop-color="#610d17" />
+                  <stop offset="100%" stop-color="#32050b" />
+                </radialGradient>
+                <linearGradient id="goldA" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f5e3b0" />
+                  <stop offset="50%" stop-color="#c9a35d" />
+                  <stop offset="100%" stop-color="#916d2f" />
+                </linearGradient>
+              </defs>
+              <path d="M50,4 C62,3 74,9 82,18 C90,26 95,38 94,50 C95,62 89,75 80,83 C71,91 59,96 47,95 C35,95 23,89 15,80 C8,71 4,59 6,47 C5,34 11,22 20,14 C29,7 40,5 50,4 Z" fill="url(#sealGrad)" />
+              <circle cx="50" cy="50" r="32" fill="url(#sealRim)" stroke="rgba(201, 163, 93, 0.55)" stroke-width="1.4" />
+              <circle cx="50" cy="50" r="27" fill="none" stroke="rgba(232, 207, 160, 0.22)" stroke-width="0.9" />
+              <text
+                x="50"
+                y="62"
+                text-anchor="middle"
+                font-family="'Cinzel', serif"
+                font-size="38"
+                font-weight="600"
+                fill="url(#goldA)"
+                style="filter: drop-shadow(0 1px 1px rgba(0,0,0,0.65));"
+              >A</text>
+              <ellipse cx="36" cy="27" rx="11" ry="4.5" transform="rotate(-24 36 27)" fill="rgba(255,245,230,0.16)" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <p id="prompt-ar" class="prompt-ar">لديكِ رسالة تنتظر أن تُكتشف.</p>
+    </section>
+  </main>
+
+  <!-- ================= STAGE 2: VINTAGE CHRISTMAS LETTER CARD ================= -->
+  <section id="letter-stage" class="letter-stage" aria-hidden="true">
+    <div class="lace-card-outer">
+      <!-- Festive Holly Leaves & Berries Accents -->
+      <svg class="holly-corner holly-tr" viewBox="0 0 48 48" fill="none">
+        <path d="M24 20 C30 10, 42 12, 44 22 C36 24, 30 24, 24 20 Z" fill="#2c5e3b" />
+        <path d="M24 20 C18 10, 26 2, 34 6 C32 14, 28 18, 24 20 Z" fill="#3a754c" />
+        <circle cx="24" cy="22" r="4" fill="#b82034" />
+        <circle cx="29" cy="26" r="3.4" fill="#9c1829" />
+        <circle cx="19" cy="26" r="3.4" fill="#c9283d" />
+      </svg>
+      <svg class="holly-corner holly-bl" viewBox="0 0 48 48" fill="none">
+        <path d="M24 20 C30 10, 42 12, 44 22 C36 24, 30 24, 24 20 Z" fill="#2c5e3b" />
+        <path d="M24 20 C18 10, 26 2, 34 6 C32 14, 28 18, 24 20 Z" fill="#3a754c" />
+        <circle cx="24" cy="22" r="4" fill="#b82034" />
+        <circle cx="29" cy="26" r="3.4" fill="#9c1829" />
+        <circle cx="19" cy="26" r="3.4" fill="#c9283d" />
+      </svg>
+
+      <!-- Scrollable Card Inner Content -->
+      <div id="card-scroll" class="lace-card-inner">
+        <div class="card-date">31 December 2026 &middot; A New Chapter Begins</div>
+
+        <div class="letter-text">
+          <p>
+            ويه بداية عام جديد، ما أشوف بقائمة أمنياتي غير تبقين انتِ أحلى حقائق بيها. ماعرف شضامة النا الأيام هه، بس أعيش تفاصيلها وانتِ قريبة مني.
+          </p>
+          <p>
+            والله أحبج بطريقة تتجاوز الكلمات العابرة، وأشوفج شي ما يشبه أي شي ثاني. من أول ماعرفتج كمت أشك بفلسفة الزمن: شلون عام كامل يكون 12 شهر، بينما لحظة وحدة وياج تكفي علمود تمنح العمر كله معنى آخر؟
+          </p>
+          <p>
+            صدقيني يقلبي ويروح مصطفى، انتِ مو مجرد بنية أحبها، انتِ بحد ذاتج فلسفة وفكرة جميلة خلتني أعيد النظر بهواي أشياء.
+          </p>
+          <p>
+            أحبج وأموت عليج، وكل عام وانتِ وياي، وكل عام وانتِ سنيني. الله يحفظج الي💋
+          </p>
+        </div>
+
+        <!-- Final Surprise Quote (Revealed after 4 clicks on the button) -->
+        <div id="final-surprise" class="final-surprise">
+          «من بين جميع احتمالات هذا العالم، ما زلتُ أجد في وجودكِ أجمل مصادفاته.»
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Heart Fireworks Bar -->
+    <div class="fireworks-bar-wrap">
+      <button id="fireworks-btn" class="fireworks-btn" type="button">
+        <span>اضغطي عليه</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <script>
+    // =========================================================================
+    // 1. OPTIONAL WEB AUDIO API (Muted by Default — Warm & Musical)
+    // =========================================================================
+    const audioBtn = document.getElementById('audio-btn');
+    const iconMuted = document.getElementById('icon-muted');
+    const iconUnmuted = document.getElementById('icon-unmuted');
+    let soundOn = false;
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Helper: create a soft paper rustle using bandpass-filtered white noise
+    function playPaperRustle(startTime) {
+      if (!audioCtx) return;
+      const duration = 0.55;
+      const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.6;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1400, startTime);
+      filter.frequency.exponentialRampToValueAtTime(2200, startTime + duration * 0.6);
+      filter.Q.setValueAtTime(1.6, startTime);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.028, startTime + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      noise.start(startTime);
+      noise.stop(startTime + duration);
+    }
+
+    // Warm music-box / harp arpeggio + gentle paper rustle on envelope open
+    function playOpenChime() {
+      if (!soundOn || !audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      // Delicate paper rustle as the flap opens
+      playPaperRustle(now);
+
+      // Master low-pass filter for warm, cozy timbre
+      const warmth = audioCtx.createBiquadFilter();
+      warmth.type = 'lowpass';
+      warmth.frequency.setValueAtTime(1650, now);
+      warmth.Q.setValueAtTime(0.7, now);
+      warmth.connect(audioCtx.destination);
+
+      // Romantic Fmaj9 harp arpeggio
+      const notes = [349.23, 440.0, 523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const t = now + 0.08 + i * 0.115;
+
+        // Fundamental sine
+        const osc1 = audioCtx.createOscillator();
+        const gain1 = audioCtx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, t);
+        gain1.gain.setValueAtTime(0.0001, t);
+        gain1.gain.exponentialRampToValueAtTime(0.042, t + 0.035);
+        gain1.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+        osc1.connect(gain1);
+        gain1.connect(warmth);
+        osc1.start(t);
+        osc1.stop(t + 1.95);
+
+        // Soft triangle harmonic one octave up
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, t);
+        gain2.gain.setValueAtTime(0.0001, t);
+        gain2.gain.exponentialRampToValueAtTime(0.009, t + 0.025);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+        osc2.connect(gain2);
+        gain2.connect(warmth);
+        osc2.start(t);
+        osc2.stop(t + 0.95);
+      });
+    }
+
+    // Soft magical celesta / wind-chime sparkle chord for heart fireworks
+    const sparkleChords = [
+      [523.25, 659.25, 783.99, 1046.5],  // C major pentatonic shimmer
+      [587.33, 739.99, 880.0, 1174.66],  // D major shimmer
+      [659.25, 783.99, 987.77, 1318.51], // E minor/major airy sparkle
+      [698.46, 880.0, 1046.5, 1396.91],  // F major warmth
+    ];
+    let chordIdx = 0;
+
+    function playFireworkPop() {
+      if (!soundOn || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const chord = sparkleChords[chordIdx % sparkleChords.length];
+      chordIdx++;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2800, now);
+      filter.Q.setValueAtTime(0.5, now);
+      filter.connect(audioCtx.destination);
+
+      chord.forEach((baseFreq, i) => {
+        const t = now + i * 0.055 + Math.random() * 0.02;
+        const detune = (Math.random() - 0.5) * 6; // subtle organic shimmer
+        const freq = baseFreq + detune * 0.25;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.026 / (1 + i * 0.25), t + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.15);
+
+        osc.connect(gain);
+        gain.connect(filter);
+        osc.start(t);
+        osc.stop(t + 1.2);
+      });
+    }
+
+    audioBtn.addEventListener('click', () => {
+      soundOn = !soundOn;
+      if (soundOn) {
+        ensureAudio();
+        iconMuted.classList.add('hidden');
+        iconUnmuted.classList.remove('hidden');
+        audioBtn.setAttribute('title', 'كتم الصوت');
+        playFireworkPop();
+      } else {
+        iconUnmuted.classList.add('hidden');
+        iconMuted.classList.remove('hidden');
+        audioBtn.setAttribute('title', 'تشغيل الصوت');
+      }
+    });
+
+    // =========================================================================
+    // 2. GENTLE FALLING SNOW (Optimized for Mobile 60fps)
+    // =========================================================================
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let snowflakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      const count = Math.min(Math.floor(window.innerWidth / 18), 46);
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 2.4 + 0.9,
+        vy: Math.random() * 0.65 + 0.25,
+        vx: (Math.random() - 0.5) * 0.3,
+        alpha: Math.random() * 0.55 + 0.25,
+        sway: Math.random() * Math.PI * 2,
+      }));
+    }
+
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      for (const f of snowflakes) {
+        f.sway += 0.012;
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.sway) * 0.25;
+
+        if (f.y > snowCanvas.height + 8) {
+          f.y = -8;
+          f.x = Math.random() * snowCanvas.width;
+        }
+        if (f.x > snowCanvas.width + 8) f.x = -8;
+        if (f.x < -8) f.x = snowCanvas.width + 8;
+
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 250, 240, ${f.alpha})`;
+        snowCtx.fill();
+      }
+      requestAnimationFrame(animateSnow);
+    }
+
+    // =========================================================================
+    // 3. COLORFUL HEART-SHAPED FIREWORKS
+    // =========================================================================
+    const fwCanvas = document.getElementById('fireworks-canvas');
+    const fwCtx = fwCanvas.getContext('2d');
+    let particles = [];
+    let paletteIndex = 0;
+
+    const colorPalettes = [
+      ['#ff4d79', '#ff99b3', '#ffd1dc'], // Pink
+      ['#ffd166', '#ffe8a3', '#f4a261'], // Gold
+      ['#e63946', '#ff6b7a', '#ffb3ba'], // Red
+      ['#c77dff', '#e0aaff', '#ff99c8'], // Purple
+      ['#48cae4', '#90e0ef', '#caf0f8'], // Cyan
+      ['#f45b69', '#ffd166', '#ffcad4'], // Rose & Gold
+    ];
+
+    function resizeFireworks() {
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+    }
+
+    function launchHeartFirework() {
+      const cx = window.innerWidth * (0.2 + Math.random() * 0.6);
+      const cy = window.innerHeight * (0.18 + Math.random() * 0.42);
+      const palette = colorPalettes[paletteIndex % colorPalettes.length];
+      paletteIndex++;
+
+      const count = 42;
+      const scale = Math.min(window.innerWidth, window.innerHeight) * 0.011 + 4;
+
+      for (let i = 0; i < count; i++) {
+        const t = (Math.PI * 2 * i) / count;
+        // Parametric heart curve
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        const speed = (Math.random() * 0.14 + 0.88) * (scale / 16);
+
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: hx * speed,
+          vy: hy * speed,
+          size: Math.random() * 2.8 + 1.8,
+          color: palette[i % palette.length],
+          alpha: 1,
+          decay: Math.random() * 0.012 + 0.011,
+          gravity: 0.032,
+        });
+      }
+
+      playFireworkPop();
+    }
+
+    function animateFireworks() {
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.965;
+        p.vy *= 0.965;
+        p.vy += p.gravity;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        fwCtx.save();
+        fwCtx.globalAlpha = Math.max(0, p.alpha);
+        fwCtx.fillStyle = p.color;
+        fwCtx.shadowColor = p.color;
+        fwCtx.shadowBlur = 12;
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fwCtx.fill();
+        fwCtx.restore();
+      }
+
+      requestAnimationFrame(animateFireworks);
+    }
+
+    // =========================================================================
+    // 4. ENVELOPE OPENING & SURPRISE INTERACTION
+    // =========================================================================
+    const envelopeStage = document.getElementById('envelope-stage');
+    const envelopeBody = document.getElementById('envelope-body');
+    const waxSealBtn = document.getElementById('wax-seal-btn');
+    const subtitleEn = document.getElementById('subtitle-en');
+    const promptAr = document.getElementById('prompt-ar');
+    const letterStage = document.getElementById('letter-stage');
+    const fireworksBtn = document.getElementById('fireworks-btn');
+    const finalSurprise = document.getElementById('final-surprise');
+    const cardScroll = document.getElementById('card-scroll');
+
+    let isOpened = false;
+    let clickCount = 0;
+
+    waxSealBtn.addEventListener('click', () => {
+      if (isOpened) return;
+      isOpened = true;
+
+      waxSealBtn.classList.add('seal-pressed');
+      subtitleEn.style.opacity = '0';
+      promptAr.style.opacity = '0';
+
+      setTimeout(() => {
+        waxSealBtn.classList.add('seal-gone');
+      }, 250);
+
+      setTimeout(() => {
+        envelopeBody.classList.add('flap-open');
+        playOpenChime();
+      }, 520);
+
+      setTimeout(() => {
+        envelopeBody.classList.add('paper-rising');
+      }, 1150);
+
+      setTimeout(() => {
+        envelopeStage.classList.add('recede');
+        letterStage.classList.add('visible');
+        letterStage.setAttribute('aria-hidden', 'false');
+      }, 1900);
+    });
+
+    fireworksBtn.addEventListener('click', () => {
+      clickCount++;
+      launchHeartFirework();
+      // Launch a second smaller heart slightly staggered for richness
+      setTimeout(launchHeartFirework, 180);
+
+      if (clickCount >= 4 && !finalSurprise.classList.contains('revealed')) {
+        finalSurprise.classList.add('revealed');
+        setTimeout(() => {
+          cardScroll.scrollTo({ top: cardScroll.scrollHeight, behavior: 'smooth' });
+        }, 250);
+      }
+    });
+
+    // =========================================================================
+    // 5. INIT ON LOAD
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      resizeSnow();
+      resizeFireworks();
+      initSnow();
+    });
+
+    window.addEventListener('load', () => {
+      resizeSnow();
+      resizeFireworks();
+      initSnow();
+      animateSnow();
+      animateFireworks();
+    });
+  </script>
+</body>
+</html>
